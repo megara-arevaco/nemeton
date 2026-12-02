@@ -53,7 +53,10 @@ const snapshotRevisions = new WeakMap<LibrarySnapshot, number>();
 let nextSnapshotRevision = 0;
 
 export class LibraryStore {
-  constructor(private readonly filePath: string) {}
+  constructor(
+    private readonly filePath: string,
+    private readonly playtimeDeviceId?: string,
+  ) {}
 
   async read(): Promise<LibrarySnapshot> {
     return withFileLock(this.filePath, async () => {
@@ -587,10 +590,11 @@ export class LibraryStore {
     input: {
       title: string;
       executablePath: string;
-      playtimeMinutes: number;
+      playtimeMinutes?: number;
       steamAppId?: string | null;
       ludusaviGameName?: string | null;
     },
+    remotePlaytimeSeconds = 0,
   ): Promise<LibrarySnapshot> {
     return withFileLock(this.filePath, async () => {
       const snapshot = await this.read();
@@ -604,9 +608,18 @@ export class LibraryStore {
       game.title = input.title.trim();
       game.installPath = input.executablePath ? path.resolve(input.executablePath) : "";
       game.installed = Boolean(game.installPath);
-      game.playtimeMinutes = Math.max(0, Math.round(input.playtimeMinutes));
-      game.playtimeSecondsRemainder = 0;
-      game.trackedPlaytimeSeconds = game.playtimeMinutes * 60;
+      if (input.playtimeMinutes !== undefined) {
+        const recordedSeconds = snapshot.sessions
+          .filter((session) => session.gameId === gameId && session.playtimeDeviceId)
+          .reduce((total, session) => total + session.durationSeconds, 0);
+        const seconds = Math.max(
+          recordedSeconds,
+          Math.round(input.playtimeMinutes * 60) - remotePlaytimeSeconds,
+        );
+        game.playtimeMinutes = Math.floor(seconds / 60);
+        game.playtimeSecondsRemainder = seconds % 60;
+        game.trackedPlaytimeSeconds = seconds;
+      }
       game.steamAppId = input.steamAppId?.trim() || null;
       game.ludusaviGameName = input.ludusaviGameName?.trim() || null;
       game.updatedAt = new Date().toISOString();
@@ -1211,20 +1224,43 @@ export class LibraryStore {
 
   async exportManualHistory(): Promise<LibrarySnapshot> {
     const snapshot = await this.read();
+    const deviceSeconds = new Map<string, number>();
+
+    for (const session of snapshot.sessions) {
+      if (session.playtimeDeviceId) {
+        deviceSeconds.set(
+          session.gameId,
+          (deviceSeconds.get(session.gameId) ?? 0) + session.durationSeconds,
+        );
+      }
+    }
+
     const manualGames = snapshot.games
       .filter((game) => game.source === "local")
-      .map((game) => ({
-        ...game,
-        installPath: "",
-        launchUri: null,
-        installed: false,
-        coverPath: null,
-      }));
+      .map((game) => {
+        const seconds = deviceSeconds.get(game.id) ?? 0;
+        const baseline = Math.max(
+          0,
+          game.playtimeMinutes * 60 + game.playtimeSecondsRemainder - seconds,
+        );
+        return {
+          ...game,
+          playtimeMinutes: Math.floor(baseline / 60),
+          playtimeSecondsRemainder: baseline % 60,
+          trackedPlaytimeSeconds: Math.max(0, game.trackedPlaytimeSeconds - seconds),
+          installPath: "",
+          launchUri: null,
+          installed: false,
+          coverPath: null,
+        };
+      });
     const ids = new Set(manualGames.map((game) => game.id));
     return {
       version: 1,
       games: manualGames,
-      sessions: snapshot.sessions.filter((session) => ids.has(session.gameId)),
+      sessions: snapshot.sessions.filter(
+        (session) => ids.has(session.gameId) && !session.playtimeDeviceId,
+      ),
       excludedGameKeys: snapshot.excludedGameKeys ?? [],
     };
   }
@@ -1293,6 +1329,7 @@ export class LibraryStore {
         game.lastPlayedAt = new Date().toISOString();
         game.updatedAt = game.lastPlayedAt;
         snapshot.sessions.push({
+          playtimeDeviceId: game.source === "local" ? this.playtimeDeviceId : undefined,
           id: randomUUID(),
           gameId,
           startedAt: new Date(Date.now() - durationSeconds * 1_000).toISOString(),

@@ -63,6 +63,7 @@ export const remoteLibrarySchema = z.object({
       z.object({
         id,
         gameId: id,
+        playtimeDeviceId: z.uuid().optional(),
         startedAt: text,
         endedAt: text,
         durationSeconds: nonnegative,

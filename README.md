@@ -146,6 +146,10 @@ folder. A green verification means the local files match a backup in that folder
 that OneDrive, Dropbox, or another provider has uploaded it.
 
 In **Settings → Synchronization**, choose a local or cloud-synchronized folder.
+For local games, Nemeton preserves the existing playtime history and publishes new
+playtime as one cumulative counter file per PC in `nemeton-playtime/`. Each PC
+keeps the highest counters it has read in a local SQLite database. Repeated reads,
+older Drive copies, and missing files leave previously imported hours intact.
 Conflicts show local and folder versions side by side so you can keep the local state
 as another version or restore a chosen version without silently overwriting current
 saves.

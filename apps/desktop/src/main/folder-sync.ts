@@ -8,6 +8,7 @@ import type { LibrarySnapshot } from "@launcher/core";
 import type { AchievementService, AchievementHistoryEntry } from "./achievements.js";
 import { toLinuxPath } from "../shared/system-paths.js";
 import type { SettingsStore } from "./settings.js";
+import type { PlaytimeSync } from "./playtime-sync.js";
 export interface FolderSyncResult {
   snapshot: LibrarySnapshot;
   settings: {
@@ -25,6 +26,7 @@ export class FolderSyncService {
     private readonly store: LibraryStore,
     private readonly settingsStore: SettingsStore,
     private readonly achievementService: AchievementService,
+    private readonly playtime: PlaytimeSync,
   ) {}
 
   get isSyncing() {
@@ -53,6 +55,7 @@ export class FolderSyncService {
   }
 
   private async perform(folderPath: string): Promise<FolderSyncResult> {
+    this.playtime.capture(await this.store.read());
     const resolved = path.resolve(toLinuxPath(folderPath));
     const directoryInfo = await fs.promises.stat(resolved).catch(() => null);
 
@@ -60,22 +63,28 @@ export class FolderSyncService {
       throw new Error("La carpeta de sincronización no existe");
     }
 
-    const releaseLock = await acquireFolderSyncLock(resolved);
+    const legacy = async () => {
+      const releaseLock = await acquireFolderSyncLock(resolved);
 
-    try {
-      await this.performLocked(resolved);
-    } finally {
-      await releaseLock();
+      try {
+        await this.performLocked(resolved);
+      } finally {
+        await releaseLock();
+      }
+    };
+    const [history] = await Promise.allSettled([legacy()]);
+    // Counters have one writer per file and can still travel if the legacy lock is busy.
+    await this.playtime.sync(resolved, await this.store.read());
+    if (history.status === "rejected") {
+      throw history.reason;
     }
 
-    const snapshot = await this.store.read();
-    const settings = await this.settingsStore.read();
+    const lastSyncedAt = new Date().toISOString();
+    await this.settingsStore.update({ syncFolderPath: resolved, lastSyncedAt });
+    this.lastError = null;
     return {
-      snapshot,
-      settings: {
-        folderPath: resolved,
-        lastSyncedAt: settings.lastSyncedAt ?? new Date().toISOString(),
-      },
+      snapshot: await this.store.read(),
+      settings: { folderPath: resolved, lastSyncedAt },
     };
   }
 
@@ -106,6 +115,7 @@ export class FolderSyncService {
           });
 
         if (!info) {
+          this.playtime.linkGame(previousSourceId, sourceId);
           return;
         }
         if (!info.isDirectory() || info.isSymbolicLink()) {
@@ -133,6 +143,7 @@ export class FolderSyncService {
             return true;
           },
         });
+        this.playtime.linkGame(previousSourceId, sourceId);
       });
     }
 
@@ -146,13 +157,6 @@ export class FolderSyncService {
       (snapshot.excludedGameKeys ?? []).map((key) => key.slice(key.indexOf(":") + 1)),
     );
     await this.synchronizeAchievementHistory(resolved, excludedSourceIds);
-
-    const lastSyncedAt = new Date().toISOString();
-    await this.settingsStore.update({
-      syncFolderPath: resolved,
-      lastSyncedAt,
-    });
-    this.lastError = null;
   }
 
   private async synchronizeAchievementHistory(

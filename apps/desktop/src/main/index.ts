@@ -27,6 +27,7 @@ import { LibraryStore } from "@launcher/core";
 import { AchievementCatalogue } from "./achievement-catalogue.js";
 import { AchievementService } from "./achievements.js";
 import { FolderSyncService } from "./folder-sync.js";
+import { PlaytimeSync } from "./playtime-sync.js";
 import { SavegameManager } from "./savegames.js";
 import { LudusaviCatalog } from "./ludusavi.js";
 import { runBackground } from "./platform.js";
@@ -44,6 +45,7 @@ let ludusaviCatalog: LudusaviCatalog;
 let settingsStore: SettingsStore;
 let achievementService: AchievementService;
 let folderSyncService: FolderSyncService;
+let playtime: PlaytimeSync;
 let steamSyncService: SteamSyncService;
 let observeWindow: ReturnType<typeof startPerformanceLog>;
 let syncFailures = 0;
@@ -113,7 +115,10 @@ const broadcastLibrary = async (
   snapshot?: Awaited<ReturnType<LibraryStore["read"]>>,
 ) => {
   const current = snapshot ?? (await store.read());
-  await publisher.snapshot(current, store.getSnapshotRevision(current));
+  await publisher.snapshot(
+    playtime.withRemotePlaytime(current),
+    store.getSnapshotRevision(current),
+  );
 };
 
 const broadcastGameRunning = (gameId: string, running: boolean) => {
@@ -133,6 +138,7 @@ const autoSync = async () => {
   const settings = await settingsStore.read();
 
   if (!settings.syncFolderPath) {
+    playtime.capture(await store.read());
     return;
   }
 
@@ -273,7 +279,9 @@ app
       (_webContents, _permission, callback) => callback(false),
     );
     session.defaultSession.setPermissionCheckHandler(() => false);
-    store = new LibraryStore(path.join(app.getPath("userData"), "library.json"));
+    const userData = app.getPath("userData");
+    playtime = new PlaytimeSync(path.join(userData, "playtime.sqlite"));
+    store = new LibraryStore(path.join(userData, "library.json"), playtime.deviceId);
     coversDirectory = path.join(app.getPath("userData"), "covers");
     settingsStore = new SettingsStore(
       path.join(app.getPath("userData"), "settings.json"),
@@ -299,7 +307,12 @@ app
       ),
       (appId) => steamAchievements.get(appId),
     );
-    folderSyncService = new FolderSyncService(store, settingsStore, achievementService);
+    folderSyncService = new FolderSyncService(
+      store,
+      settingsStore,
+      achievementService,
+      playtime,
+    );
     steamSyncService = new SteamSyncService(store, settingsStore, broadcastLibrary);
     let resolveStartupReady!: () => void;
     startupReady = new Promise<void>((resolve) => {
@@ -349,6 +362,7 @@ app
       coversDirectory,
       folderSyncService,
       ludusaviCatalog,
+      playtime,
       reportSlowOperation,
       savegameManager,
       scheduleAutoSync,
@@ -384,7 +398,9 @@ app
         Array.isArray(result.sessions)
       ) {
         return publisher.snapshot(
-          result as Awaited<ReturnType<LibraryStore["read"]>>,
+          playtime.withRemotePlaytime(
+            result as Awaited<ReturnType<LibraryStore["read"]>>,
+          ),
           store.getSnapshotRevision(
             result as Awaited<ReturnType<LibraryStore["read"]>>,
           ),
@@ -394,7 +410,7 @@ app
         return {
           ...value,
           snapshot: await publisher.snapshot(
-            result.snapshot,
+            playtime.withRemotePlaytime(result.snapshot),
             store.getSnapshotRevision(result.snapshot),
           ),
         };

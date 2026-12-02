@@ -56,6 +56,7 @@ export interface LibrarySnapshot {
 }
 
 export interface GameSession {
+  playtimeDeviceId?: string;
   copyId?: string;
   id: string;
   gameId: string;

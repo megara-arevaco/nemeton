@@ -15,9 +15,10 @@ export function useEditGameModal({ game, onClose, onUpdated }: EditGameModalOpti
   const { t } = useTranslation();
   const [title, setTitle] = useState(game.title);
   const [executablePath, setExecutablePath] = useState(game.installPath);
-  const [hours, setHours] = useState(
-    String(Math.round((game.trackedPlaytimeSeconds / 3600) * 100) / 100),
+  const [initialHours] = useState(
+    () => Math.round((game.trackedPlaytimeSeconds / 3600) * 100) / 100,
   );
+  const [hours, setHours] = useState(String(initialHours));
   const [steamAppId, setSteamAppId] = useState(game.steamAppId ?? "");
   const [ludusaviName, setLudusaviName] = useState(game.ludusaviGameName ?? "");
   const [error, setError] = useState("");
@@ -68,7 +69,7 @@ export function useEditGameModal({ game, onClose, onUpdated }: EditGameModalOpti
       const snapshot = await updateGameMutation.mutateAsync({
         title,
         executablePath,
-        playtimeMinutes: numericHours * 60,
+        playtimeMinutes: numericHours === initialHours ? undefined : numericHours * 60,
         steamAppId: steamAppId.trim() || null,
         ludusaviGameName: ludusaviName.trim() || null,
       });

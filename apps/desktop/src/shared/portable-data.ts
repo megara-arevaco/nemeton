@@ -89,6 +89,7 @@ export const portableDataSchema = z
               .object({
                 id: portableId,
                 gameId: portableId,
+                playtimeDeviceId: z.uuid().optional(),
                 startedAt: dateText,
                 endedAt: dateText,
                 durationSeconds: z.number().int().min(0).max(31_536_000),

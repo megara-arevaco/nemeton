@@ -16,6 +16,7 @@ export function registerLibraryHandlers({
   achievementService,
   coversDirectory,
   ludusaviCatalog,
+  playtime,
   savegameManager,
   settingsStore,
   scheduleAutoSync,
@@ -226,7 +227,7 @@ export function registerLibraryHandlers({
       input: {
         title: string;
         executablePath: string;
-        playtimeMinutes: number;
+        playtimeMinutes?: number;
         steamAppId?: string | null;
         ludusaviGameName?: string | null;
       },
@@ -247,7 +248,11 @@ export function registerLibraryHandlers({
         }
       }
 
-      const snapshot = await store.updateLocalGame(gameId, input);
+      const seconds =
+        input.playtimeMinutes === undefined
+          ? 0
+          : (playtime.remoteSecondsByGame(await store.read()).get(gameId) ?? 0);
+      const snapshot = await store.updateLocalGame(gameId, input, seconds);
       scheduleAutoSync();
       return snapshot;
     },

@@ -231,7 +231,9 @@ export const ipcContracts = {
   "library:update-local": z.tuple([
     id,
     localGame
-      .extend({ playtimeMinutes: z.number().finite().min(0).max(100_000_000) })
+      .extend({
+        playtimeMinutes: z.number().finite().min(0).max(100_000_000).optional(),
+      })
       .strict(),
   ]),
   "library:set-cover": z.tuple([id]),

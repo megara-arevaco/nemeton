@@ -2,6 +2,7 @@ import type { LibrarySnapshot, LibraryStore } from "@launcher/core";
 import type { AchievementService } from "./achievements.js";
 import type { FolderSyncService } from "./folder-sync.js";
 import type { LudusaviCatalog } from "./ludusavi.js";
+import type { PlaytimeSync } from "./playtime-sync.js";
 import type { SavegameManager } from "./savegames.js";
 import type { SettingsStore } from "./settings.js";
 import type { SteamSyncService } from "./steam-sync.js";
@@ -16,6 +17,7 @@ export interface MainContext {
   coversDirectory: string;
   folderSyncService: FolderSyncService;
   ludusaviCatalog: LudusaviCatalog;
+  playtime: PlaytimeSync;
   reportSlowOperation: <T>(name: string, operation: () => Promise<T>) => Promise<T>;
   savegameManager: SavegameManager;
   scheduleAutoSync: () => void;

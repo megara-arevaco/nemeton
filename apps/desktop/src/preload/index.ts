@@ -132,8 +132,11 @@ const api = {
   ): Promise<LibrarySnapshot> => invoke("library:organize", gameId, state),
   getWorkspaceStatus: (): Promise<{ branch: string | null; version: string }> =>
     invoke("workspace:status"),
-  getBrainrot: (gameId: string, language: "es" | "en", evaluate: boolean): Promise<BrainrotResult> =>
-    invoke("library:brainrot", gameId, language, evaluate),
+  getBrainrot: (
+    gameId: string,
+    language: "es" | "en",
+    evaluate: boolean,
+  ): Promise<BrainrotResult> => invoke("library:brainrot", gameId, language, evaluate),
   getGameMetadata: (gameId: string): Promise<GameMetadata | null> =>
     invoke("library:metadata", gameId),
   getSteamSettings: (): Promise<SteamAccountSettings> => invoke("steam:settings"),
@@ -294,7 +297,7 @@ const api = {
     input: {
       title: string;
       executablePath: string;
-      playtimeMinutes: number;
+      playtimeMinutes?: number;
       steamAppId?: string | null;
       ludusaviGameName?: string | null;
     },

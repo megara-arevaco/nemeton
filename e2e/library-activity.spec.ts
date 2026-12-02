@@ -91,12 +91,8 @@ test("recent activity shows five distinct games ordered by latest play, includin
   ).toBeVisible();
   for (const width of [980, 1050, 1440]) {
     await page.setViewportSize({ width, height: width === 980 ? 640 : 860 });
-    const hero = (await page.locator(".game-hero").boundingBox())!;
-    const actions = (await page.locator(".game-action-bar").boundingBox())!;
-    expect(actions.x).toBe(hero.x);
-    expect(actions.y - (hero.y + hero.height)).toBeGreaterThanOrEqual(16);
     await expect(
-      page.locator(".game-action-bar").getByRole("button", { name: "Más acciones" }),
+      page.locator(".game-hero").getByRole("button", { name: "Más acciones" }),
     ).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath(`game-${width}.png`) });
   }

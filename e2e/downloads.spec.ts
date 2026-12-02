@@ -577,6 +577,8 @@ for (const source of ["magnet", "file"] as const) {
     await fs.mkdir(seedFolder);
     const require = createRequire(path.resolve("apps/desktop/package.json"));
     const webtorrentPath = require.resolve("webtorrent");
+    // Load the CommonJS dependency before Playwright imports WebTorrent as ESM.
+    createRequire(webtorrentPath)("run-parallel");
     const discoveryPath = await fs.realpath(
       path.join(path.dirname(webtorrentPath), "../torrent-discovery/index.js"),
     );

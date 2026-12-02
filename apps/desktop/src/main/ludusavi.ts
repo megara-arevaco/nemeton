@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { Worker } from "node:worker_threads";
 import { writeJsonAtomically } from "@launcher/core";
+import { hookshotGame } from "./hookshot-game.js";
 
 const MANIFEST_URL =
   "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml";
@@ -19,19 +20,6 @@ export interface LudusaviGame {
   steamAppId: string | null;
   files: Array<{ path: string; tags: string[] }>;
 }
-
-export const hookshotGame: LudusaviGame = {
-  name: "The Legend of Zelda: Ocarina of Time (Hookshot)",
-  steamAppId: null,
-  files: [
-    { path: "<base>/user/save/*/account.sav", tags: ["save"] },
-    { path: "<xdgData>/hookshot/save/*/account.sav", tags: ["save"] },
-  ],
-};
-
-export const isOcarinaOfTimeAlias = (name: string | null | undefined) =>
-  name === "The Legend of Zelda: Ocarina of Time" ||
-  Boolean(name?.startsWith("The Legend of Zelda: Ocarina of Time (Ship of Harkinian"));
 
 const normalize = (value: string) =>
   value

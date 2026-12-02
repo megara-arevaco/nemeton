@@ -4,7 +4,8 @@ import {
   steamFallbackArtwork,
 } from "@launcher/core";
 import type { LocalGameAssets, LibraryStore } from "@launcher/core";
-import { hookshotGame, type LudusaviCatalog } from "./ludusavi.js";
+import { hookshotGame } from "./hookshot-game.js";
+import type { LudusaviCatalog } from "./ludusavi.js";
 
 const normalizeTitle = (title: string) =>
   title

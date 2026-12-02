@@ -1,6 +1,6 @@
 import { savegameStorageKey } from "../shared/game-identity.js";
 import fs from "node:fs/promises";
-import { hookshotGame, isOcarinaOfTimeAlias } from "./ludusavi.js";
+import { hookshotGame, isOcarinaOfTimeAlias } from "./hookshot-game.js";
 import type { MainContext } from "./context.js";
 import type { SavegameState } from "../shared/savegames.js";
 

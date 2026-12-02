@@ -4,7 +4,7 @@ import {
   searchSteamArtwork,
   type ArtworkSuggestion,
 } from "@launcher/core";
-import { hookshotGame, isOcarinaOfTimeAlias } from "../ludusavi.js";
+import { hookshotGame, isOcarinaOfTimeAlias } from "../hookshot-game.js";
 import { findHookshotInstallation } from "../platform.js";
 import type { MainContext } from "../context.js";
 

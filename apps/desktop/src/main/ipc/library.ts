@@ -8,7 +8,7 @@ import type { MainContext } from "../context.js";
 import { handle } from "./handle.js";
 import { fetchSteamGameMetadata } from "@launcher/core";
 import { findHookshotInstallation, openExternal } from "../platform.js";
-import { hookshotGame, isOcarinaOfTimeAlias } from "../ludusavi.js";
+import { hookshotGame, isOcarinaOfTimeAlias } from "../hookshot-game.js";
 export function registerLibraryHandlers({
   awaitStartupReady,
   store,

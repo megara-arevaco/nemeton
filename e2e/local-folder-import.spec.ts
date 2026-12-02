@@ -103,7 +103,9 @@ test("folder imports validate every selection before writing and are idempotent"
 });
 
 test("deleted local games disappear from published libraries and reappear when restored", async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "nemeton-missing-game-"));
+  const directory = await fs.mkdtemp(
+    path.join(await fs.realpath(os.tmpdir()), "nemeton-missing-game-"),
+  );
 
   try {
     const root = path.join(directory, "games");

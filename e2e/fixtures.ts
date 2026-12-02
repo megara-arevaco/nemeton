@@ -44,8 +44,6 @@ export async function launchIsolatedDesktop(directory: string) {
       APPDATA: roamingAppData,
       NEMETON_E2E_DATA: data,
       NEMETON_STEAM_ROOT: path.join(directory, "steam"),
-      NEMETON_EPIC_MANIFESTS: path.join(directory, "epic-manifests"),
-      NEMETON_GOG_ROOT: path.join(directory, "gog-games"),
       ELECTRON_RENDERER_URL: "",
     },
   });
@@ -121,8 +119,6 @@ export const test = base.extend<{
           APPDATA: roamingAppData,
           NEMETON_E2E_DATA: data,
           NEMETON_STEAM_ROOT: path.join(directory, "steam"),
-          NEMETON_EPIC_MANIFESTS: path.join(directory, "epic-manifests"),
-          NEMETON_GOG_ROOT: path.join(directory, "gog-games"),
           ELECTRON_RENDERER_URL: "",
         },
       });

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryGame, LibrarySnapshot } from "@launcher/core";
 import type { GameGroup } from "@launcher/core/library/groups";
@@ -34,15 +34,6 @@ export function GameCopies({
       setBusy(false);
     }
   };
-  const copyIds = group.copies
-    .filter((copy) => copy.source === "gog")
-    .map((copy) => copy.id)
-    .join(",");
-  useEffect(() => {
-    for (const id of copyIds.split(",").filter(Boolean)) {
-      void window.launcher.refreshCopyPlaytime(id).catch(() => undefined);
-    }
-  }, [copyIds]);
   const candidates = games
     .filter(
       (game) =>

@@ -3,10 +3,9 @@ import {
   completeMissingLocalAssets,
   resolveLocalGameAssets,
 } from "./local-game-assets.js";
+import { registerBrainrotHandlers } from "./ipc/brainrot.js";
 import { registerDiagnosticHandlers } from "./ipc/diagnostics.js";
 import { SteamAccountAchievements } from "./steam-achievements.js";
-import { ProviderService } from "./providers.js";
-import { registerProviderHandlers } from "./ipc/providers.js";
 import { registerAppUpdater } from "./app-updater.js";
 import { registerDownloadHandlers } from "./ipc/downloads.js";
 import { LibraryPublisher } from "./library-publisher.js";
@@ -339,14 +338,7 @@ app
       }
       return net.fetch(pathToFileURL(imagePath).href);
     });
-    const providerService = new ProviderService(
-      path.join(app.getPath("userData"), "providers"),
-      store,
-      broadcastLibrary,
-    );
-    await providerService.initialize();
     const context: MainContext = {
-      providerService,
       awaitStartupRecovery: () => startupRecovery,
       awaitStartupReady: () => startupReady,
       achievementService,
@@ -411,7 +403,6 @@ app
     });
     registerArtworkHandlers(context);
     registerSteamHandlers(context);
-    registerProviderHandlers(context);
     registerSystemHandlers(context);
     registerDiagnosticHandlers(context);
     const downloadManager = await registerDownloadHandlers();
@@ -422,13 +413,12 @@ app
       }
       event.preventDefault();
       shuttingDown = true;
-      void Promise.allSettled([providerService.stop(), downloadManager.stop()]).finally(
-        () => app.quit(),
-      );
+      void Promise.allSettled([downloadManager.stop()]).finally(() => app.quit());
     });
     registerAppUpdater();
 
     registerLibraryHandlers(context);
+    registerBrainrotHandlers(context);
     registerSavegameHandlers(context);
     registerLaunchHandlers(context);
 

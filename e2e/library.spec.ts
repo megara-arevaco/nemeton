@@ -79,6 +79,12 @@ test("first use can add a local game without a Steam key", async ({ desktop }) =
   await expect(
     page.getByRole("heading", { name: "No-key local game", exact: true }),
   ).toBeVisible();
+
+  const about = page
+    .getByRole("complementary")
+    .filter({ has: page.getByRole("heading", { name: "Acerca del juego" }) });
+  await about.getByLabel("Brainrot · Sin evaluar").click();
+  await expect(about.getByRole("button", { name: "Evaluar juego" })).toBeVisible();
 });
 
 test("creates, edits and persists a local game across restart", async ({ desktop }) => {

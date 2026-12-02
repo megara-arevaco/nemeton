@@ -27,7 +27,6 @@ a hosted Nemeton service: your library and credentials remain on your computer.
 - Discovers installed Steam libraries on Windows, Linux, macOS, and WSL.
 - Imports owned games and Steam playtime through the official Steam Web API.
 - Adds local games with editable executables, artwork, playtime, and Steam AppIDs.
-- Imports Epic and GOG libraries using locally configured Legendary and gogdl helpers.
 - Groups explicitly matched store copies into one game with total and per-store playtime.
 - Reconciles store counters with tracked sessions to avoid counting the same time twice.
 - Organizes games with collections, tags, remembered filters, and recent/pending shortcuts.
@@ -79,6 +78,11 @@ On first use, choose **Import installed games** to scan local Steam libraries wi
 an API key, or **Add game** to create a local entry. A SteamID64 and API key are
 optional and only needed for importing the full account library.
 
+### View a game's Brainrot Score
+
+Open a game and expand the Brainrot badge in **About this game**. The badge is
+available even if the game has no store metadata.
+
 ### Import a complete Steam account library
 
 1. Open **Settings → Steam**.
@@ -90,26 +94,6 @@ Steam controls which library details the Web API exposes. A private game-details
 setting can prevent account-wide imports; local installed-game discovery continues
 to work independently.
 
-### Connect Epic Games or GOG
-
-Open **Settings** and find the store connection. Download a standalone helper from
-[Legendary releases](https://github.com/derrod/legendary/releases/latest) for Epic or
-[gogdl releases](https://github.com/Heroic-Games-Launcher/heroic-gogdl/releases/latest)
-for GOG, then select its executable. Helpers already on the application's PATH are
-detected automatically. Use the browser sign-in button and paste the authorization
-code or GOG return URL into Nemeton. No Nemeton server or account is required.
-
-After import, a game's installation panel provides installation discovery, updates,
-and verification. Installs use a folder selected by the user; store transfers also
-appear in Downloads. Running Windows games on Linux may require the helper's Wine
-configuration. Native Windows and Linux builds should use helpers for their own OS.
-
-Tokens are sealed with the operating system's secure storage between helper calls.
-When secure storage is unavailable, they are kept for the session only. Helpers
-receive a private credential file during execution; Nemeton removes it after the
-operation and during orderly shutdown. Store adapters use community-maintained
-interfaces, and live-account validation remains separate from mocked integration tests.
-
 ### Group copies and combine playtime
 
 Open a game and use **Copies and playtime** to explicitly match another copy of the
@@ -117,13 +101,7 @@ same game and edition. Copies keep their own IDs, installations, sessions and st
 counters. They can be separated again, and the preferred copy is remembered locally.
 Nemeton never merges editions solely because their titles look similar.
 
-20 hours on Steam, 8 on Epic and 5 on GOG produce a 33-hour total. New store counter
-increments first acknowledge sessions already measured by Nemeton. Epic history is
-queried during library import; GOG history is refreshed on demand when its grouped
-game is opened. If a store cannot supply history, the total is marked partial and
-Nemeton's recorded sessions remain available. If history is first discovered after
-offline tracking and its overlap cannot be established, the total remains explicitly
-partial rather than presenting an exact reconciliation.
+Steam playtime is combined with the sessions Nemeton records for linked local copies.
 
 ### Control downloads
 
@@ -409,9 +387,8 @@ are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 ### Custom Steam roots and packaged validation
 
 `NEMETON_STEAM_ROOT` selects one explicit Steam root, including nonstandard or portable
-client installations. `NEMETON_EPIC_MANIFESTS` and `NEMETON_GOG_ROOT` select explicit
-Epic manifest and GOG installation directories. Test fixtures use temporary empty
-roots so they never import installed games from the host computer.
+client installations. Test fixtures use temporary empty roots so they never import
+installed games from the host computer.
 
 After packaging, run `node scripts/smoke-packaged.mjs <path-to-Nemeton-executable>`
 to check renderer startup, preload/IPC and persistence using temporary application data.

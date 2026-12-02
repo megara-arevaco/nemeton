@@ -1,0 +1,57 @@
+.brainrot {
+  --brainrot-color: #b8bdc8;
+  margin-top: var(--space-3);
+}
+
+.brainrot[data-score="1"] {
+  --brainrot-color: #86efac;
+}
+.brainrot[data-score="2"] {
+  --brainrot-color: #bef264;
+}
+.brainrot[data-score="3"] {
+  --brainrot-color: #fde047;
+}
+.brainrot[data-score="4"] {
+  --brainrot-color: #fdba74;
+}
+.brainrot[data-score="5"] {
+  --brainrot-color: #fca5a5;
+}
+
+.brainrot-badge {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: #17191f;
+  color: var(--brainrot-color);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.brainrot-badge::-webkit-details-marker {
+  display: none;
+}
+
+.brainrot-details {
+  width: min(310px, 100%);
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid #505562;
+  border-radius: 8px;
+  background: #17191f;
+  color: #eef0f4;
+  font-size: 12px;
+}
+
+.brainrot-details button {
+  padding: 5px 8px;
+  border: 1px solid #858b98;
+  border-radius: 5px;
+  cursor: pointer;
+}

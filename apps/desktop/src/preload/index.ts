@@ -4,11 +4,6 @@ import type {
   LocalFolderImportResult,
 } from "../shared/local-folder.js";
 import type {
-  StoreProvider,
-  ProviderState,
-  ProviderOperation,
-} from "../shared/providers.js";
-import type {
   SavegameVerification,
   SavegameState,
   SavegamePolicy,
@@ -17,6 +12,7 @@ import type {
 } from "../shared/savegames.js";
 import type { LibraryChange, PublishedLibrary } from "../shared/library-updates.js";
 import type { AppUpdateState } from "../shared/app-updates.js";
+import type { BrainrotResult } from "../shared/brainrot.js";
 import type { IpcArgs, IpcChannel } from "../shared/ipc-contracts.js";
 import type {
   DownloadsSnapshot,
@@ -59,29 +55,6 @@ const invoke = async <K extends IpcChannel>(channel: K, ...args: IpcArgs<K>) => 
 };
 
 const api = {
-  cancelProviderTransfer: (provider: StoreProvider): Promise<ProviderState[]> =>
-    invoke("providers:cancel", provider),
-  refreshCopyPlaytime: (id: string): Promise<LibrarySnapshot | null> =>
-    invoke("providers:playtime", id),
-  getProviderStates: (): Promise<ProviderState[]> => invoke("providers:status"),
-  chooseProviderHelper: (provider: StoreProvider): Promise<ProviderState[]> =>
-    invoke("providers:helper", provider),
-  openProviderLogin: (provider: StoreProvider): Promise<void> =>
-    invoke("providers:login", provider),
-  openProviderHelperSite: (provider: StoreProvider): Promise<void> =>
-    invoke("providers:helper-site", provider),
-  connectProvider: (provider: StoreProvider, code: string): Promise<ProviderState[]> =>
-    invoke("providers:connect", provider, code),
-  disconnectProvider: (provider: StoreProvider): Promise<ProviderState[]> =>
-    invoke("providers:disconnect", provider),
-  refreshProvider: (provider: StoreProvider): Promise<LibrarySnapshot> =>
-    invoke("providers:refresh", provider),
-  operateProviderGame: (
-    gameId: string,
-    action: ProviderOperation,
-  ): Promise<ProviderState[]> => invoke("providers:operate", gameId, action),
-  importProviderInstallation: (gameId: string): Promise<LibrarySnapshot | null> =>
-    invoke("providers:import-installed", gameId),
   getDownloads: (): Promise<DownloadsSnapshot> => invoke("downloads:status"),
   getDiskSpace: (): Promise<DiskSpace> => invoke("downloads:disk-space"),
   pasteDownloadLink: (): Promise<string> => invoke("downloads:paste-link"),
@@ -134,6 +107,9 @@ const api = {
     };
   },
   closeWindow: (): Promise<void> => invoke("window:close"),
+  supportsSystemPower: process.platform === "win32",
+  requestSystemPower: (action: IpcArgs<"system:power">[0]): Promise<void> =>
+    invoke("system:power", action),
   getAppUpdateState: (): Promise<AppUpdateState> => invoke("updates:status"),
   checkAppUpdates: (): Promise<AppUpdateState> => invoke("updates:check"),
   downloadAppUpdate: (): Promise<AppUpdateState> => invoke("updates:download"),
@@ -156,6 +132,8 @@ const api = {
   ): Promise<LibrarySnapshot> => invoke("library:organize", gameId, state),
   getWorkspaceStatus: (): Promise<{ branch: string | null; version: string }> =>
     invoke("workspace:status"),
+  getBrainrot: (gameId: string, language: "es" | "en", evaluate: boolean): Promise<BrainrotResult> =>
+    invoke("library:brainrot", gameId, language, evaluate),
   getGameMetadata: (gameId: string): Promise<GameMetadata | null> =>
     invoke("library:metadata", gameId),
   getSteamSettings: (): Promise<SteamAccountSettings> => invoke("steam:settings"),

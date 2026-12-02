@@ -104,9 +104,18 @@ test("Big Picture updates playtime and achievement status when the highlight mov
   await expect(mode.getByRole("heading", { name: "Alpha" })).toBeVisible();
   await expect(mode.getByText(/2 h/)).toBeVisible();
   await expect(mode.getByText("Logros sin datos")).toBeVisible();
-  await mode.getByRole("button", { name: "Beta", exact: true }).focus();
+  const beta = mode.getByRole("button", { name: "Beta", exact: true });
+  await page.keyboard.press("ArrowRight");
+  await expect(beta).toBeFocused();
+  const tile = await beta.boundingBox();
+  const title = await mode.getByRole("heading", { name: "Beta" }).boundingBox();
+  expect(tile!.y + tile!.height).toBeLessThan(title!.y);
   await expect(mode.getByRole("heading", { name: "Beta" })).toBeVisible();
   await expect(mode.getByText(/45 min/)).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(mode.getByRole("button", { name: "Jugar", exact: true })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(beta).toBeFocused();
   await mode.getByRole("button", { name: "Estadísticas", exact: true }).click();
   await expect(mode.getByText("2.8 h", { exact: true })).toBeVisible();
   await expect(mode.getByRole("listitem").filter({ hasText: "Alpha" })).toBeVisible();
@@ -153,4 +162,38 @@ test("Windows records a local game's session and includes it in Big Picture stat
   await expect(
     mode.getByRole("listitem").filter({ hasText: "Session Fixture" }),
   ).toBeVisible();
+});
+
+test("Big Picture offers Windows power actions and restores focus after closing the overlay", async ({
+  desktop: { page },
+}) => {
+  test.skip(process.platform !== "win32", "Power controls are available on Windows.");
+  await page.getByRole("button", { name: "Entrar en Big Picture" }).click();
+  const mode = page.getByRole("main", { name: "Big Picture" });
+  const power = mode.getByRole("button", { name: "Opciones de energía" });
+  const overlay = mode.getByRole("dialog", { name: "Opciones de energía" });
+
+  await mode.getByRole("button", { name: "Volver al escritorio" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(power).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(overlay).toBeVisible();
+  await expect(overlay.getByRole("button", { name: "Suspender" })).toBeVisible();
+  await expect(overlay.getByRole("button", { name: "Apagar" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(overlay).toHaveCount(0);
+  await expect(power).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await overlay.getByRole("button", { name: "Suspender" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(overlay.getByRole("button", { name: "Apagar" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(overlay).toHaveCount(0);
+  await expect(power).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await overlay.getByRole("button", { name: "Suspender" }).click();
+  await expect(overlay).toHaveCount(0);
+  await expect(mode).toBeVisible();
 });

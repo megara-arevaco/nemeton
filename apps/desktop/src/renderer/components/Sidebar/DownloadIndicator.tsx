@@ -9,23 +9,12 @@ export function DownloadIndicator() {
     refetchInterval: 2000,
     refetchOnWindowFocus: false,
   });
-  const stores = useQuery({
-    queryKey: ["providers", "status"],
-    queryFn: window.launcher.getProviderStates,
-    refetchInterval: 2000,
-    refetchOnWindowFocus: false,
-  });
-  const storeTransfers =
-    stores.data?.filter(
-      (state) =>
-        state.operation && ["install", "update"].includes(state.operation.action),
-    ).length ?? 0;
   const active =
     status.data?.jobs.filter((job) =>
       ["queued", "preparing", "downloading"].includes(job.status),
     ) ?? [];
 
-  if (!active.length && !storeTransfers) {
+  if (!active.length) {
     return null;
   }
 
@@ -36,12 +25,12 @@ export function DownloadIndicator() {
     <span
       className="sidebar-download-indicator"
       title={t("downloads.sidebarActivity", {
-        count: active.length + storeTransfers,
+        count: active.length,
         progress: percentage,
       })}
       aria-hidden="true"
     >
-      <span>{active.length + storeTransfers}</span>
+      <span>{active.length}</span>
       <i style={{ "--download-progress": `${percentage}%` } as React.CSSProperties} />
     </span>
   );

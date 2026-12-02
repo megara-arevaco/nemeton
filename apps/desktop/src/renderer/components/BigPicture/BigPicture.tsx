@@ -4,6 +4,10 @@ import type { GameGroup, LibraryGame } from "@launcher/core";
 import { useTranslation } from "react-i18next";
 import { ArrowUUpLeft } from "@phosphor-icons/react/ArrowUUpLeft";
 import { Clock } from "@phosphor-icons/react/Clock";
+import { Moon } from "@phosphor-icons/react/Moon";
+import { Power } from "@phosphor-icons/react/Power";
+import { Button } from "../Button";
+import { Modal } from "../Modal";
 import { Trophy } from "@phosphor-icons/react/Trophy";
 import { formatPlaytime } from "../../shared/presentation";
 import { useAchievementsQuery, useDebouncedValue } from "../../queries/game.queries";
@@ -44,6 +48,26 @@ function moveFocus(root: HTMLElement, key: string) {
 
   if (!current) {
     (root.querySelector<HTMLButtonElement>("[data-game]") ?? buttons[0])?.focus();
+    return;
+  }
+
+  if (x && current.hasAttribute("data-game")) {
+    const neighbor =
+      x < 0 ? current.previousElementSibling : current.nextElementSibling;
+
+    if (neighbor instanceof HTMLButtonElement) {
+      neighbor.focus();
+    }
+    return;
+  }
+
+  if (key === "ArrowDown" && current.hasAttribute("data-game")) {
+    root.querySelector<HTMLButtonElement>("[data-play]")?.focus();
+    return;
+  }
+
+  if (key === "ArrowUp" && current.hasAttribute("data-play")) {
+    root.querySelector<HTMLButtonElement>('[data-game][aria-pressed="true"]')?.focus();
     return;
   }
 
@@ -112,15 +136,40 @@ export function BigPicture({
   const exit = useRef<HTMLButtonElement>(null);
   const firstGame = useRef<HTMLButtonElement>(null);
   const [showStatistics, setShowStatistics] = useState(false);
+  const [showPower, setShowPower] = useState(false);
+  const [powerPending, setPowerPending] = useState(false);
+  const [powerError, setPowerError] = useState(false);
+  const closePower = () => {
+    if (!powerPending) {
+      setShowPower(false);
+    }
+  };
+  const requestPower = async (action: "suspend" | "shutdown") => {
+    setPowerPending(true);
+    setPowerError(false);
+    try {
+      await window.launcher.requestSystemPower(action);
+      setShowPower(false);
+    } catch {
+      setPowerError(true);
+    } finally {
+      setPowerPending(false);
+    }
+  };
   const { sound, toggleSound } = useAmbientSound();
   const libraryButton = useRef<HTMLButtonElement>(null);
   const statisticsButton = useRef<HTMLButtonElement>(null);
   const cycleSection = () => {
+    if (showPower) {
+      return;
+    }
     setShowStatistics(!showStatistics);
     (showStatistics ? libraryButton : statisticsButton).current?.focus();
   };
   const back = () => {
-    if (showStatistics) {
+    if (showPower) {
+      closePower();
+    } else if (showStatistics) {
       setShowStatistics(false);
       libraryButton.current?.focus();
     } else {
@@ -180,7 +229,10 @@ export function BigPicture({
         const direction = gamepadDirection(pad);
 
         if (direction && (direction !== lastDirection || time >= repeatAt)) {
-          moveFocus(container, direction);
+          moveFocus(
+            container.querySelector<HTMLElement>("dialog[open]") ?? container,
+            direction,
+          );
           repeatAt = time + (direction === lastDirection ? 110 : 300);
         }
         lastDirection = direction;
@@ -229,6 +281,7 @@ export function BigPicture({
           event.preventDefault();
           back();
         } else if (
+          !showPower &&
           event.key === "Tab" &&
           !event.altKey &&
           !event.ctrlKey &&
@@ -240,11 +293,19 @@ export function BigPicture({
           }
         } else if (Object.hasOwn(directions, event.key)) {
           event.preventDefault();
-          moveFocus(event.currentTarget, event.key);
+          const scope =
+            event.currentTarget.querySelector<HTMLElement>("dialog[open]") ??
+            event.currentTarget;
+          moveFocus(scope, event.key);
         }
       }}
     >
       <div className="big-picture-atmosphere" aria-hidden="true" />
+      {!showStatistics && selected && (
+        <div className="big-picture-backdrop" aria-hidden="true">
+          <GameHeroImage key={selected.id} game={selected.game} alt="" />
+        </div>
+      )}
       <header className="big-picture-header">
         <strong>
           <NemetonMark />
@@ -289,15 +350,68 @@ export function BigPicture({
           >
             <ArrowUUpLeft aria-hidden />
           </button>
+          {window.launcher.supportsSystemPower && (
+            <button
+              type="button"
+              aria-label={t("bigPicture.power")}
+              aria-haspopup="dialog"
+              aria-expanded={showPower}
+              title={t("bigPicture.power")}
+              onClick={() => {
+                setPowerError(false);
+                setShowPower(true);
+              }}
+            >
+              <Power aria-hidden />
+            </button>
+          )}
         </nav>
       </header>
       {showStatistics ? (
         statistics
       ) : (
         <>
+          <section
+            className={
+              selected
+                ? "big-picture-library"
+                : "big-picture-library big-picture-library--empty"
+            }
+          >
+            <h2>{t("bigPicture.installed")}</h2>
+            {!loading && !installed.length && <p>{t("bigPicture.empty")}</p>}
+            <div className="big-picture-games">
+              {installed.map(({ game, id, copies }, index) => (
+                <button
+                  key={id}
+                  ref={index === 0 ? firstGame : undefined}
+                  type="button"
+                  data-game
+                  aria-pressed={id === selected?.id}
+                  onFocus={() => setSelectedId(id)}
+                  onPointerEnter={() => setSelectedId(id)}
+                  onClick={() => {
+                    setSelectedId(id);
+                    const installedCopy = copies.find(
+                      (candidate) => candidate.installed,
+                    );
+
+                    if (installedCopy && !launching && !runningGameIds.has(game.id)) {
+                      void onLaunch(installedCopy);
+                    }
+                  }}
+                >
+                  <div>
+                    <GameController aria-hidden />
+                    <GameHeroImage game={game} alt="" loading="lazy" />
+                  </div>
+                  <span>{game.title}</span>
+                </button>
+              ))}
+            </div>
+          </section>
           {selected && (
             <section className="big-picture-feature" aria-label={selected.game.title}>
-              <GameHeroImage key={selected.id} game={selected.game} alt="" />
               <div className="big-picture-feature-title">
                 <h1>{selected.game.title}</h1>
                 <div className="big-picture-game-details">
@@ -315,6 +429,7 @@ export function BigPicture({
                 </div>
                 <button
                   type="button"
+                  data-play
                   aria-disabled={!canLaunch}
                   onClick={() => {
                     if (canLaunch) {
@@ -373,46 +488,42 @@ export function BigPicture({
               </aside>
             </section>
           )}
-          <section
-            className={
-              selected
-                ? "big-picture-library"
-                : "big-picture-library big-picture-library--empty"
-            }
-          >
-            <h2>{t("bigPicture.installed")}</h2>
-            {!loading && !installed.length && <p>{t("bigPicture.empty")}</p>}
-            <div className="big-picture-games">
-              {installed.map(({ game, id, copies }, index) => (
-                <button
-                  key={id}
-                  ref={index === 0 ? firstGame : undefined}
-                  type="button"
-                  data-game
-                  aria-pressed={id === selected?.id}
-                  onFocus={() => setSelectedId(id)}
-                  onPointerEnter={() => setSelectedId(id)}
-                  onClick={() => {
-                    setSelectedId(id);
-                    const installedCopy = copies.find(
-                      (candidate) => candidate.installed,
-                    );
-
-                    if (installedCopy && !launching && !runningGameIds.has(game.id)) {
-                      void onLaunch(installedCopy);
-                    }
-                  }}
-                >
-                  <div>
-                    <GameController aria-hidden />
-                    <GameHeroImage game={game} alt="" loading="lazy" />
-                  </div>
-                  <span>{game.title}</span>
-                </button>
-              ))}
-            </div>
-          </section>
         </>
+      )}
+      {showPower && (
+        <Modal
+          size="compact"
+          title={t("bigPicture.power")}
+          icon={<Power aria-hidden />}
+          busy={powerPending}
+          onClose={closePower}
+          actions={
+            <>
+              <Button variant="ghost" disabled={powerPending} onClick={closePower}>
+                {t("bigPicture.powerCancel")}
+              </Button>
+              <Button
+                disabled={powerPending}
+                onClick={() => void requestPower("suspend")}
+              >
+                <Moon aria-hidden /> {t("bigPicture.suspend")}
+              </Button>
+              <Button
+                variant="danger"
+                disabled={powerPending}
+                onClick={() => void requestPower("shutdown")}
+              >
+                <Power aria-hidden /> {t("bigPicture.shutdown")}
+              </Button>
+            </>
+          }
+        >
+          {powerError && (
+            <p className="big-picture-power-error" role="alert">
+              {t("bigPicture.powerError")}
+            </p>
+          )}
+        </Modal>
       )}
       <footer className="big-picture-footer">
         <span aria-live="polite">{message}</span>

@@ -44,20 +44,6 @@ export const savegamePolicySchema = z.object({
 });
 
 export const ipcContracts = {
-  "providers:status": z.tuple([]),
-  "providers:cancel": z.tuple([z.enum(["epic", "gog"])]),
-  "providers:playtime": z.tuple([id]),
-  "providers:helper": z.tuple([z.enum(["epic", "gog"])]),
-  "providers:login": z.tuple([z.enum(["epic", "gog"])]),
-  "providers:helper-site": z.tuple([z.enum(["epic", "gog"])]),
-  "providers:connect": z.tuple([
-    z.enum(["epic", "gog"]),
-    z.string().trim().min(8).max(8192),
-  ]),
-  "providers:disconnect": z.tuple([z.enum(["epic", "gog"])]),
-  "providers:refresh": z.tuple([z.enum(["epic", "gog"])]),
-  "providers:operate": z.tuple([id, z.enum(["install", "update", "verify"])]),
-  "providers:import-installed": z.tuple([id]),
   "downloads:status": z.tuple([]),
   "downloads:disk-space": z.tuple([]),
   "downloads:paste-link": z.tuple([]),
@@ -113,6 +99,7 @@ export const ipcContracts = {
   "window:toggle-maximize": z.tuple([]),
   "window:set-full-screen": z.tuple([z.boolean()]),
   "window:close": z.tuple([]),
+  "system:power": z.tuple([z.enum(["suspend", "shutdown"])]),
   "workspace:status": z.tuple([]),
   "updates:status": z.tuple([]),
   "updates:check": z.tuple([]),
@@ -131,6 +118,7 @@ export const ipcContracts = {
       .strict(),
   ]),
   "library:metadata": z.tuple([id]),
+  "library:brainrot": z.tuple([id, z.enum(["es", "en"]), z.boolean()]),
   "library:achievements": z.tuple([id]),
   "steam:settings": z.tuple([]),
   "steam:disconnect": z.tuple([]),

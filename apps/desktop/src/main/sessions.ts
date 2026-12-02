@@ -99,7 +99,6 @@ export function hasActiveLocalSessions() {
 export function registerLaunchHandlers({
   awaitStartupRecovery,
   steamSyncService,
-  providerService,
   store,
   settingsStore,
   savegameManager,
@@ -116,6 +115,10 @@ export function registerLaunchHandlers({
 
     if (!game) {
       throw new Error("Game not found");
+    }
+
+    if (game.source !== "steam" && game.source !== "local") {
+      throw new Error("Unsupported game source");
     }
 
     await awaitStartupRecovery();
@@ -180,11 +183,6 @@ export function registerLaunchHandlers({
       }
     }
 
-    if (game.source === "epic" || game.source === "gog") {
-      await providerService.launch(game);
-      runBackground(watchSteamSession(game.id, game.installPath), "[provider:session]");
-      return;
-    }
     if (game.source === "steam" && game.launchUri) {
       await openExternal(
         game.installed ? game.launchUri : `steam://install/${game.sourceId}`,

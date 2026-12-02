@@ -19,7 +19,7 @@ export function LibraryFilters({
         onChange={onStore}
         options={[
           { value: "all", label: t("library.allStores") },
-          ...["steam", "epic", "gog", "local"].map((provider) => ({
+          ...["steam", "local"].map((provider) => ({
             value: provider,
             label: t(`stores.${provider}`),
           })),

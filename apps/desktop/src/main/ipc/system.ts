@@ -96,6 +96,37 @@ export const registerSystemHandlers = ({
   handle("window:close", (event) =>
     BrowserWindow.fromWebContents(event.sender)?.close(),
   );
+  handle("system:power", async (event, action) => {
+    if (
+      process.platform !== "win32" ||
+      !BrowserWindow.fromWebContents(event.sender)?.isFullScreen()
+    ) {
+      throw new Error("Power controls require Big Picture on Windows.");
+    }
+    if (process.env.NEMETON_E2E_DATA) {
+      return;
+    }
+
+    const system = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32");
+
+    if (action === "shutdown") {
+      await execFileAsync(path.join(system, "shutdown.exe"), ["/s", "/t", "0"], {
+        windowsHide: true,
+      });
+      return;
+    }
+
+    const suspend = [
+      "$ErrorActionPreference = 'Stop'",
+      "Add-Type -AssemblyName System.Windows.Forms",
+      "if (-not [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)) { exit 1 }",
+    ].join("; ");
+    await execFileAsync(
+      path.join(system, "WindowsPowerShell/v1.0/powershell.exe"),
+      ["-NoProfile", "-NonInteractive", "-Command", suspend],
+      { windowsHide: true },
+    );
+  });
   handle("runtime:data-location", () => ({
     portable: Boolean(process.env.PORTABLE_EXECUTABLE_DIR),
     dataDirectory: app.getPath("userData"),

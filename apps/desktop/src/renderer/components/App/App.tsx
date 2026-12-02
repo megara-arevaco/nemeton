@@ -2,7 +2,6 @@ import { BigPicture } from "../BigPicture/BigPicture";
 import { GameHeroImage } from "../GameHeroImage/GameHeroImage";
 import { LibraryFilters } from "../LibraryFilters/LibraryFilters";
 import { GameSessions } from "../GameSessions/GameSessions";
-import { ProviderActions } from "../GameCopies/ProviderActions";
 import { GameCopies } from "../GameCopies/GameCopies";
 import { LoadingState } from "../LoadingState";
 import { useTranslation } from "react-i18next";
@@ -250,12 +249,12 @@ export function App() {
 
       <section
         className={
-          "content [min-width:0] [min-height:0] [height:100vh] [display:grid] [grid-template-rows:80px_minmax(0,_1fr)_42px] [overflow:hidden]"
+          "content [position:relative] [min-width:0] [min-height:0] [height:100vh] [display:grid] [grid-template-rows:80px_minmax(0,_1fr)_42px] [overflow:hidden]"
         }
       >
         <header
           className={
-            "topbar [position:relative] [display:flex] [justify-content:space-between] [align-items:center] [padding:20px_150px_12px_var(--page-gutter)] [-webkit-app-region:drag]"
+            "topbar [position:relative] [display:flex] [justify-content:space-between] [align-items:center] [padding:20px_var(--page-gutter)_4px] [overflow:hidden] [scrollbar-gutter:stable] [-webkit-app-region:drag]"
           }
         >
           {view === "library" ? (
@@ -302,26 +301,26 @@ export function App() {
           >
             <GameController aria-hidden="true" /> Big Picture
           </button>
-          <div
-            className={
-              "window-controls [position:absolute] [top:0] [right:0] [display:flex] [height:44px] [-webkit-app-region:no-drag] [&_button]:[display:grid] [&_button]:[place-items:center] [&_button]:[width:46px] [&_button]:[border:0] [&_button]:[background:transparent] [&_button]:[color:#8c8f99] [&_button]:[cursor:pointer] [&_button:hover]:[background:#ffffff0b] [&_button:hover]:[color:white] [&_button.window-close:hover]:[background:#d94b55] [&_button.window-close:hover]:[color:white] [&_svg]:[width:15px] [&_svg]:[height:15px]"
-            }
-          >
-            <button aria-label={t("app.minimize")} onClick={minimizeWindow}>
-              <Minus />
-            </button>
-            <button aria-label={t("app.maximize")} onClick={maximizeWindow}>
-              <Square />
-            </button>
-            <button
-              className={"window-close"}
-              aria-label={t("app.close")}
-              onClick={closeWindow}
-            >
-              <X />
-            </button>
-          </div>
         </header>
+        <div
+          className={
+            "window-controls [position:absolute] [top:0] [right:0] [display:flex] [height:44px] [-webkit-app-region:no-drag] [&_button]:[display:grid] [&_button]:[place-items:center] [&_button]:[width:46px] [&_button]:[border:0] [&_button]:[background:transparent] [&_button]:[color:#8c8f99] [&_button]:[cursor:pointer] [&_button:hover]:[background:#ffffff0b] [&_button:hover]:[color:white] [&_button.window-close:hover]:[background:#d94b55] [&_button.window-close:hover]:[color:white] [&_svg]:[width:15px] [&_svg]:[height:15px]"
+          }
+        >
+          <button aria-label={t("app.minimize")} onClick={minimizeWindow}>
+            <Minus />
+          </button>
+          <button aria-label={t("app.maximize")} onClick={maximizeWindow}>
+            <Square />
+          </button>
+          <button
+            className={"window-close"}
+            aria-label={t("app.close")}
+            onClick={closeWindow}
+          >
+            <X />
+          </button>
+        </div>
 
         {libraryLoading ? (
           <LoadingState variant="startup" label={t("app.loadingLibrary")} />
@@ -371,83 +370,82 @@ export function App() {
                 decoding="async"
               />
               <div className="hero-shade" aria-hidden="true" />
-              <div
-                className={
-                  "hero-copy [position:relative] [z-index:1] [display:flex] [flex-direction:column] [justify-content:center] [min-height:inherit] [padding:clamp(24px,_4vw,_48px)] [&_>_p]:[color:#7e818e] [&_>_p]:[overflow:hidden] [&_>_p]:[text-overflow:ellipsis] [&_>_p]:[white-space:nowrap]"
-                }
-              >
-                <span
-                  className={
-                    "eyebrow [color:#a3f982] [font-size:11px] [font-weight:700] [letter-spacing:1.7px]"
-                  }
-                >
-                  {runningGameIds.has(selected.id)
-                    ? t("app.nowPlaying")
-                    : selected.source === "steam"
-                      ? `STEAM · ${selected.installed ? t("app.installed") : t("app.inYourAccount")}`
-                      : `${t(`stores.${selected.source}`)} · ${selected.installed ? t("app.installed") : t("app.inYourAccount")}`}
-                </span>
-                <h1>{selected.title}</h1>
-                <p>{selected.installPath}</p>
+              <div className="hero-content">
                 <div
                   className={
-                    "stats [display:flex] [gap:28px] [margin:16px_0_0] [color:#90939e] [font-size:12px] [&_b]:[display:block] [&_b]:[color:white] [&_b]:[font-size:17px] [&_b]:[margin-bottom:4px]"
+                    "hero-copy [position:relative] [z-index:1] [display:flex] [flex-direction:column] [justify-content:center] [&_>_p]:[color:#7e818e] [&_>_p]:[overflow:hidden] [&_>_p]:[text-overflow:ellipsis] [&_>_p]:[white-space:nowrap]"
                   }
                 >
-                  <span>
-                    <b>
-                      {formatPlaytime(
-                        (selectedGroup?.totalSeconds ?? selected.playtimeMinutes * 60) /
-                          60,
-                      )}
-                    </b>{" "}
-                    {t("app.totalTime")}
+                  <span
+                    className={
+                      "eyebrow [color:#a3f982] [font-size:11px] [font-weight:700] [letter-spacing:1.7px]"
+                    }
+                  >
+                    {runningGameIds.has(selected.id)
+                      ? t("app.nowPlaying")
+                      : selected.source === "steam"
+                        ? `STEAM · ${selected.installed ? t("app.installed") : t("app.inYourAccount")}`
+                        : `${t(`stores.${selected.source}`)} · ${selected.installed ? t("app.installed") : t("app.inYourAccount")}`}
                   </span>
-                  <span>
-                    <b>
-                      {formatLastPlayed(
-                        selected.lastPlayedAt,
-                        i18n.language.startsWith("en") ? "en-US" : "es-ES",
-                        t,
+                  <h1>{selected.title}</h1>
+                  <p>{selected.installPath}</p>
+                  <div
+                    className={
+                      "stats [display:flex] [gap:28px] [margin:16px_0_0] [color:#90939e] [font-size:12px] [&_b]:[display:block] [&_b]:[color:white] [&_b]:[font-size:17px] [&_b]:[margin-bottom:4px]"
+                    }
+                  >
+                    <span>
+                      <b>
+                        {formatPlaytime(
+                          (selectedGroup?.totalSeconds ??
+                            selected.playtimeMinutes * 60) / 60,
+                        )}
+                      </b>{" "}
+                      {t("app.totalTime")}
+                    </span>
+                    <span>
+                      <b>
+                        {formatLastPlayed(
+                          selected.lastPlayedAt,
+                          i18n.language.startsWith("en") ? "en-US" : "es-ES",
+                          t,
+                        )}
+                      </b>{" "}
+                      {t("app.lastPlayed")}
+                    </span>
+                  </div>
+                  <div className="hero-actions">
+                    <GameLaunchButton
+                      game={selected}
+                      isRunning={runningGameIds.has(selected.id)}
+                      onLaunch={launchSelected}
+                      onConfigureExecutable={openEditor}
+                    />
+                    <div className="game-secondary-actions">
+                      {selected.source === "local" && (
+                        <Button onClick={openEditor} variant="secondary">
+                          <PencilSimple /> {t("app.edit")}
+                        </Button>
                       )}
-                    </b>{" "}
-                    {t("app.lastPlayed")}
-                  </span>
+                      <Button onClick={chooseCover} variant="secondary">
+                        <Image /> {t("app.cover")}
+                      </Button>
+                      <Button
+                        aria-label={t("app.moreActions")}
+                        onClick={(event) => {
+                          const bounds = event.currentTarget.getBoundingClientRect();
+                          openGameMenu(selected, bounds.right, bounds.bottom);
+                        }}
+                        variant="secondary"
+                      >
+                        <DotsThree /> {t("app.moreActions")}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
+                <GameMetadata gameId={selected.id} metadata={metadata} />
               </div>
             </section>
-            <div className="game-action-bar">
-              <GameLaunchButton
-                game={selected}
-                isRunning={runningGameIds.has(selected.id)}
-                onLaunch={launchSelected}
-                onConfigureExecutable={openEditor}
-              />
-              <div className="game-secondary-actions">
-                {selected.source === "local" && (
-                  <Button onClick={openEditor} variant="secondary">
-                    <PencilSimple /> {t("app.edit")}
-                  </Button>
-                )}
-                <Button onClick={chooseCover} variant="secondary">
-                  <Image /> {t("app.cover")}
-                </Button>
-                <Button
-                  aria-label={t("app.moreActions")}
-                  onClick={(event) => {
-                    const bounds = event.currentTarget.getBoundingClientRect();
-                    openGameMenu(selected, bounds.right, bounds.bottom);
-                  }}
-                  variant="secondary"
-                >
-                  <DotsThree /> {t("app.moreActions")}
-                </Button>
-              </div>
-            </div>
-            {metadata && <GameMetadata metadata={metadata} />}
-            {(selected.source === "epic" || selected.source === "gog") && (
-              <ProviderActions key={`provider-${selected.id}`} game={selected} />
-            )}
             {selectedGroup && (
               <GameCopies
                 key={selected.id}

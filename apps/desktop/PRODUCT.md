@@ -25,7 +25,7 @@ Players explicitly group matching store copies of a game while retaining each co
 ## Operating Context
 
 - The interface uses React in Electron. Windows is the primary supported desktop platform, and the project also packages Linux builds.
-- Installed Steam games can be discovered without Steam API credentials. Full Steam account imports use the Steam Web API. Epic and GOG imports use locally configured helpers.
+- Installed Steam games can be discovered without Steam API credentials. Full Steam account imports use the Steam Web API.
 - Library and credential data stay on the player's computer. Manual history, achievement history, and saves can sync through a folder the player controls.
 - Big Picture provides a controller-oriented view for couch use.
 

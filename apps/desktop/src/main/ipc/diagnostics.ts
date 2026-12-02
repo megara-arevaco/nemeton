@@ -5,11 +5,7 @@ import type { MainContext } from "../context.js";
 import { operationMetrics } from "../operation-metrics.js";
 import { handle } from "./handle.js";
 
-export function registerDiagnosticHandlers({
-  store,
-  providerService,
-  settingsStore,
-}: MainContext) {
+export function registerDiagnosticHandlers({ store, settingsStore }: MainContext) {
   handle("diagnostics:export", async (event) => {
     const result = await dialog.showSaveDialog(
       BrowserWindow.fromWebContents(event.sender)!,
@@ -41,7 +37,7 @@ export function registerDiagnosticHandlers({
         sessions: library.sessions.length,
         installed: library.games.filter((game) => game.installed).length,
         stores: Object.fromEntries(
-          ["local", "steam", "epic", "gog"].map((source) => [
+          ["local", "steam"].map((source) => [
             source,
             library.games.filter((game) => game.source === source).length,
           ]),
@@ -50,13 +46,6 @@ export function registerDiagnosticHandlers({
       connections: {
         steam: Boolean(settings.steamId && (await settingsStore.readApiKey())),
         syncFolderConfigured: Boolean(settings.syncFolderPath),
-        stores: providerService.states().map((state) => ({
-          provider: state.provider,
-          connected: state.connected,
-          helperConfigured: Boolean(state.helperPath),
-          persistentCredentials: state.persistentCredentials,
-          busy: Boolean(state.operation),
-        })),
       },
       operations: operationMetrics(),
     };

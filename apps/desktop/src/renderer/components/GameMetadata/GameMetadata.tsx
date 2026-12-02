@@ -1,26 +1,25 @@
 import type { GameMetadata as GameMetadataDetails } from "@launcher/core";
 import { useTranslation } from "react-i18next";
+import { BrainrotBadge } from "./BrainrotBadge";
+
 interface GameMetadataProps {
-  metadata: GameMetadataDetails;
+  gameId: string;
+  metadata: GameMetadataDetails | null;
 }
 
-export function GameMetadata({ metadata }: GameMetadataProps) {
+export function GameMetadata({ gameId, metadata }: GameMetadataProps) {
   const { t } = useTranslation();
   const credits = [
-    metadata.developers.length > 0
+    metadata?.developers.length
       ? { label: t("metadata.development"), value: metadata.developers.join(", ") }
       : null,
-    metadata.publishers.length > 0
+    metadata?.publishers.length
       ? { label: t("metadata.publishing"), value: metadata.publishers.join(", ") }
       : null,
-    metadata.releaseDate
+    metadata?.releaseDate
       ? { label: t("metadata.release"), value: metadata.releaseDate }
       : null,
   ].filter((credit): credit is { label: string; value: string } => credit !== null);
-
-  if (!metadata.description && metadata.genres.length === 0 && credits.length === 0) {
-    return null;
-  }
 
   return (
     <aside className={"game-metadata"}>
@@ -34,7 +33,7 @@ export function GameMetadata({ metadata }: GameMetadataProps) {
       <h2 className={"[margin:0_0_12px] [font-size:17px] [letter-spacing:-.35px]"}>
         {t("metadata.about")}
       </h2>
-      {metadata.description && (
+      {metadata?.description && (
         <p
           className={
             "[margin:0] [overflow:hidden] [color:#c4c6cd] [font-size:12px] [line-height:1.55] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]"
@@ -43,7 +42,7 @@ export function GameMetadata({ metadata }: GameMetadataProps) {
           {metadata.description}
         </p>
       )}
-      {metadata.genres.length > 0 && (
+      {!!metadata?.genres.length && (
         <div
           className={
             "[display:flex] [flex-wrap:wrap] [gap:6px] [margin-top:14px] [&_span]:[padding:4px_7px] [&_span]:[border:1px_solid_#ffffff0d] [&_span]:[border-radius:999px] [&_span]:[background:#ffffff08] [&_span]:[color:#c7c9d1] [&_span]:[font-size:10px]"
@@ -69,6 +68,7 @@ export function GameMetadata({ metadata }: GameMetadataProps) {
           ))}
         </dl>
       )}
+      <BrainrotBadge key={gameId} gameId={gameId} />
     </aside>
   );
 }

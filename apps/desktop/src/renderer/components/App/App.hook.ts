@@ -63,7 +63,14 @@ export function useLibraryController() {
   const [message, setMessage] = useState(() => t("status.libraryStored"));
   useLibrarySubscriptions();
 
-  const snapshot = libraryQuery.data ?? { games: [], sessions: [] };
+  const snapshot = libraryQuery.data;
+  const supportedGames = useMemo(
+    () =>
+      snapshot?.games.filter(
+        ({ source }) => source === "local" || source === "steam",
+      ) ?? [],
+    [snapshot?.games],
+  );
   const setGames = (games: LibraryGame[]) => {
     queryClient.setQueryData<LibrarySnapshot>(queryKeys.library, (current) => ({
       version: 1,
@@ -93,9 +100,9 @@ export function useLibraryController() {
 
   return {
     libraryLoading: libraryQuery.isPending,
-    games: snapshot.games,
+    games: supportedGames,
     setGames,
-    sessions: snapshot.sessions,
+    sessions: snapshot?.sessions ?? [],
     setSessions,
     message: libraryQuery.error
       ? t("status.libraryLoadError")
@@ -473,11 +480,7 @@ export function useApp() {
   const launchGame = async (game: LibraryGame) => {
     try {
       library.setMessage(t("status.startingGame", { title: game.title }));
-      if ((game.source === "epic" || game.source === "gog") && !game.installed) {
-        await window.launcher.operateProviderGame(game.id, "install");
-      } else {
-        await launchGameMutation.mutateAsync(game.id);
-      }
+      await launchGameMutation.mutateAsync(game.id);
       library.setMessage(t("status.gameStarted", { title: game.title }));
     } catch (error) {
       library.setMessage(

@@ -233,7 +233,21 @@ h1 {
 .game-hero {
   border-radius: var(--radius-hero);
 }
-.game-action-bar,
+.hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: inherit;
+  padding: clamp(24px, 4vw, 48px);
+}
+.hero-copy {
+  flex: 1 1 330px;
+  min-width: 0;
+}
+.hero-actions,
 .game-secondary-actions {
   display: flex;
   flex-wrap: wrap;
@@ -241,24 +255,19 @@ h1 {
   gap: var(--space-2);
   min-width: 0;
 }
-.game-action-bar {
-  gap: var(--space-3) var(--space-6);
-  margin: var(--space-4) var(--page-gutter) 0;
-  padding: var(--space-4) var(--card-padding);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
+.hero-actions {
+  margin-top: var(--space-4);
 }
 .game-metadata {
-  margin: var(--space-6) var(--page-gutter) 0;
+  flex: 1 1 250px;
+  align-self: flex-end;
+  min-width: 0;
+  max-width: min(100%, 390px);
   padding: var(--card-padding);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  background: var(--surface-card);
-}
-.game-metadata > p,
-.game-metadata > dl {
-  max-width: 70ch;
+  background: #101119d9;
+  backdrop-filter: blur(10px);
 }
 .settings-status {
   border-radius: var(--radius-field);
@@ -427,9 +436,6 @@ h1 {
 @media (max-width: 1050px) {
   .app-shell {
     grid-template-columns: 220px 1fr;
-  }
-  .hero-copy {
-    padding: 28px;
   }
   .hero-copy h1 {
     font-size: clamp(28px, 4vw, 44px);
@@ -828,62 +834,6 @@ h1 {
   gap: 8px;
   margin-top: 12px;
 }
-.store-connection {
-  max-width: 850px;
-  margin-top: 16px;
-}
-.store-connection header {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.store-connection header p,
-.store-connection p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.store-connection header span {
-  color: var(--accent-a);
-  font-size: 12px;
-}
-.provider-actions {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
-}
-.provider-actions label {
-  display: grid;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  flex: 1;
-  min-width: 180px;
-}
-.provider-actions input {
-  min-height: 44px;
-  width: 100%;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-field);
-  padding: 8px 12px;
-  color: var(--text-primary);
-  background: var(--surface-canvas);
-}
-.store-connection details {
-  margin-top: 16px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.store-connection summary {
-  cursor: pointer;
-}
-.provider-helper-path {
-  overflow-wrap: anywhere;
-}
-.store-connection [role="alert"],
 .game-copies [role="alert"] {
   color: var(--danger);
 }
@@ -988,6 +938,11 @@ h1 {
   min-width: 180px;
   display: grid;
   gap: 7px;
+}
+.library-filterbar .filter-select {
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
 }
 .filter-select-label {
   color: var(--text-muted);
@@ -1634,10 +1589,10 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 32px;
+  align-self: flex-end;
   flex-shrink: 0;
-  margin-left: 12px;
-  padding: 8px 12px;
+  padding: 4px 12px;
   background: #ffffff0d;
   border: 1px solid #ffffff25;
   border-radius: 10px;

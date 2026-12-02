@@ -1,4 +1,3 @@
-import { ProviderTransfers } from "./ProviderTransfers";
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -42,16 +41,6 @@ export function DownloadsView() {
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const providers = useQuery({
-    queryKey: ["providers", "status"],
-    queryFn: window.launcher.getProviderStates,
-    refetchInterval: 2000,
-  });
-  const externalTransfers =
-    providers.data?.filter(
-      (state) =>
-        state.operation && ["install", "update"].includes(state.operation.action),
-    ).length ?? 0;
   const status = useQuery({
     queryKey: statusKey,
     queryFn: window.launcher.getDownloads,
@@ -199,9 +188,9 @@ export function DownloadsView() {
                   {t(`downloads.${item}`)}{" "}
                   <span>
                     {item === "all"
-                      ? snapshot.jobs.length + externalTransfers
+                      ? snapshot.jobs.length
                       : item === "activity"
-                        ? activity.length + externalTransfers
+                        ? activity.length
                         : history.length}
                   </span>
                 </Button>
@@ -266,14 +255,13 @@ export function DownloadsView() {
                 )}
             </div>
           </div>
-          {!snapshot.jobs.length && !externalTransfers && (
+          {!snapshot.jobs.length && (
             <div className="downloads-empty">
               <DownloadSimple size={32} aria-hidden="true" />
               <h2>{t("downloads.emptyQueue")}</h2>
               <p>{t("downloads.emptyQueueHelp")}</p>
             </div>
           )}
-          <ProviderTransfers hidden={filter === "history"} />
           {groups.map(([name, jobs]) => (
             <section
               className="downloads-group"
@@ -286,12 +274,9 @@ export function DownloadsView() {
               {jobs.map((job) => (
                 <DownloadTask key={job.id} job={job} hasToken={snapshot.hasToken} />
               ))}
-              {!jobs.length &&
-                filter !== "all" &&
-                snapshot.jobs.length > 0 &&
-                !(name === "activity" && externalTransfers > 0) && (
-                  <p className="downloads-empty-filter">{t("downloads.noMatches")}</p>
-                )}
+              {!jobs.length && filter !== "all" && snapshot.jobs.length > 0 && (
+                <p className="downloads-empty-filter">{t("downloads.noMatches")}</p>
+              )}
             </section>
           ))}
         </div>

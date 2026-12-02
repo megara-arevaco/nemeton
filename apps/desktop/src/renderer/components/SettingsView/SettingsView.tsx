@@ -1,5 +1,4 @@
 import { SteamAccountTools } from "./SteamAccountTools";
-import { StoreConnections } from "./StoreConnections";
 import { AppUpdates } from "./AppUpdates";
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
@@ -285,7 +284,6 @@ export function SettingsView({
           </div>
         )}
       </section>
-      <StoreConnections />
       <section
         className={
           "settings-card [max-width:850px] [margin-top:30px] [border:1px_solid] sync-settings-card [margin-top:16px]"
